@@ -1,0 +1,49 @@
+# OCI Capacity Hunter — configuration
+#
+# Copy this file to config.toml and fill in the values.
+# Run `python hunter.py discover` to print the OCIDs from your own tenancy.
+#
+# config.toml is gitignored: it holds identifiers specific to your account.
+
+[instance]
+# Where the instance is created. The root compartment OCID (same as your
+# tenancy OCID) is fine for a personal account.
+compartment_id = "ocid1.tenancy.oc1..xxxxxxxx"
+
+# Must be a PUBLIC subnet if you want to reach the machine from the internet.
+subnet_id = "ocid1.subnet.oc1.<region>.xxxxxxxx"
+
+# OS image. Make sure the architecture matches the shape:
+# Ampere A1 is ARM (aarch64), E2/E3/E4 are x86.
+image_id = "ocid1.image.oc1.<region>.xxxxxxxx"
+
+# Path to your SSH *public* key (.pub). The matching private key is what you
+# will use to log in; this tool never reads it.
+ssh_public_key_path = "~/.ssh/id_rsa.pub"
+
+shape = "VM.Standard.A1.Flex"
+display_name = "capacity-hunter-instance"
+boot_volume_gb = 50
+assign_public_ip = true
+
+
+[hunting]
+# Availability domains to rotate through. Leave the list empty to use every
+# domain in your region automatically.
+availability_domains = []
+
+# Sizes to attempt, best first. The hunter tries every domain at the first
+# size, then every domain at the next, and so on. Smaller sizes are much
+# easier to place, so keeping a modest fallback here improves your odds.
+# (Always Free ARM allowance is 2 OCPU / 12 GB in total as of mid-2026.)
+shape_configs = [
+    { ocpus = 2, memory_gb = 12 },
+    { ocpus = 1, memory_gb = 6 },
+]
+
+# Seconds between individual launch attempts. Going faster than ~30s tends to
+# trigger HTTP 429 rate limiting without improving your chances.
+attempt_interval_seconds = 45
+
+# How long to pause after a 429 before resuming.
+throttle_backoff_seconds = 300

@@ -1,0 +1,16 @@
+# Your tenancy-specific configuration — never commit
+config.toml
+
+# OCI credentials
+.oci/
+*.pem
+
+# SSH keys
+*.key
+*.pub
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
